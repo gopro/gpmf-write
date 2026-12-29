@@ -42,11 +42,11 @@
 #define strncpy_s(a,b,c,d) strncpy(a,c,d)
 #endif
 
-#define SCAN_GPMF_FOR_STATE		1		// use existing GPMF size fields rather then mirroring variables -- improves thread re-entrancy 
+#define SCAN_GPMF_FOR_STATE		1		// use existing GPMF size fields rather than mirroring variables -- improves thread re-entrancy 
 
 typedef struct GPMFWriterWorkspace
 {
-	device_metadata *metadata_devices[GPMF_CHANNEL_MAX];  // List of openned metadata sources
+	device_metadata *metadata_devices[GPMF_CHANNEL_MAX];  // List of opened metadata sources
 	LOCK metadata_device_list[GPMF_CHANNEL_MAX];	// Access lock to insurance for single access the metadata device list
 
 	uint32_t *work_buf;
@@ -85,7 +85,7 @@ int32_t GPMFWriteTypeSize(int type)
 	case GPMF_TYPE_SIGNED_64BIT_INT:	ssize = 8; break;
 	case GPMF_TYPE_UNSIGNED_64BIT_INT:  ssize = 8; break;
 
-	//All unknown or largeer than 8-bytes store as is:
+	//All unknown or larger than 8-bytes store as is:
 
 	case GPMF_TYPE_GUID:				ssize = 16; break;
 	case GPMF_TYPE_UTC_DATE_TIME:		ssize = 16; break;
@@ -219,7 +219,7 @@ size_t GPMFWriteStreamOpen(size_t ws_handle, uint32_t channel, uint32_t device_i
 	dm->ws_handle = ws_handle;
 	dm->memory_allocated = memory_allocated;
 
-	if (channel == GPMF_CHANNEL_SETTINGS) // more sticky data is used for global settings and there is likely no aperoidic
+	if (channel == GPMF_CHANNEL_SETTINGS) // more sticky data is used for global settings and there is likely no aperiodic
 	{
 		strncpy_s(dm->device_name, sizeof(dm->device_name), device_name, sizeof(dm->device_name));
 		dm->payload_sticky_buffer = (uint32_t *)(dm + 1);
@@ -614,7 +614,7 @@ void AppendFormattedMetadata(device_metadata *dm, uint32_t *formatted, uint32_t 
 			buf[3] = swap64timestamp[1];
 			buf[4] = GPMF_KEY_END;
 
-			AppendFormattedMetadata(dm, buf, 16, stampflags, 1, 0); // Timing is Sticky, only one value per data stream, it is simpy updated if sent more than once.	
+			AppendFormattedMetadata(dm, buf, 16, stampflags, 1, 0); // Timing is Sticky, only one value per data stream, it is simply updated if sent more than once.	
 		}
 	}
 	
@@ -950,7 +950,7 @@ tryagain:
 		count_msg[0] = GPMF_KEY_TOTAL_SAMPLES;
 		count_msg[1] = GPMF_MAKE_TYPE_SIZE_COUNT('L', 4, 1);
 		
-		if (GPMF_SAMPLE_TYPE(formatted[2]) == GPMF_TYPE_STRING_ASCII || (flags & GPMF_FLAGS_GROUPED) || (flags & GPMF_FLAGS_APERIODIC)) // Only count strings as one (not the number of characters) and Groupped payloads as one
+		if (GPMF_SAMPLE_TYPE(formatted[2]) == GPMF_TYPE_STRING_ASCII || (flags & GPMF_FLAGS_GROUPED) || (flags & GPMF_FLAGS_APERIODIC)) // Only count strings as one (not the number of characters) and Grouped payloads as one
 			count_msg[2] = BYTESWAP32(1);
 		else
 			count_msg[2] = BYTESWAP32(sample_count);
@@ -1105,7 +1105,7 @@ void AddSTRM(size_t hndl, uint32_t *payload, int32_t longs)
 					lastGroupFlags | GPMF_FLAGS_BIG_ENDIAN);
 				STRMSizeLongs = 0;
 			}
-			else // all data preceeding the main data group is STICKY (metadata describing telemetry)
+			else // all data preceding the main data group is STICKY (metadata describing telemetry)
 			{
 				DBG_MSG("write %c%c%c%c", (tag >> 0) & 0xff, (tag >> 8) & 0xff, (tag >> 16) & 0xff, (tag >> 24) & 0xff);
 				GPMFWriteStreamStore(hndl,
@@ -1165,7 +1165,7 @@ int GetPreformattedStrmNumber(size_t dm_handle, uint32_t deviceID, uint32_t *pay
 				}
 				return num;
 			}
-			else // all data preceeding the main data group is STICKY (metadata describing telemetry)
+			else // all data preceding the main data group is STICKY (metadata describing telemetry)
 			{
 				payload += 2 + tagSize;
 				longs -= 2 + tagSize;
@@ -1243,7 +1243,7 @@ void SyncExternalGPMF(size_t dm_handle, uint32_t *payload, int size)
 				}
 				else if (tag == GPMF_KEY_DEVICE)
 				{
-					break; // handled by the outter loop
+					break; // handled by the outer loop
 				}
 				else //any other tag
 				{
@@ -1285,7 +1285,7 @@ uint32_t GetCurrentStrmFourCC(uint32_t *payload, uint32_t **scale, uint32_t **un
 
 			return tag;
 		}
-		else // all data preceeding the main data group is STICKY (metadata describing telemetry)
+		else // all data preceding the main data group is STICKY (metadata describing telemetry)
 		{
 			if (tag == GPMF_KEY_SCALE)
 				*scale = payload;
@@ -1395,7 +1395,7 @@ uint32_t GPMFWriteStreamStoreStamped(    //Send RAW data to be formatted for the
 						buf[2] = BYTESWAP32(tick);
 						buf[3] = GPMF_KEY_END;
 						
-						AppendFormattedMetadata(dm, buf, 12, GPMF_FLAGS_STICKY, 1, 0); // Timing is Sticky, only one value per data stream, it is simpy updated if sent more than once.	
+						AppendFormattedMetadata(dm, buf, 12, GPMF_FLAGS_STICKY, 1, 0); // Timing is Sticky, only one value per data stream, it is simply updated if sent more than once.	
 					}
 				}
 			}
@@ -1612,7 +1612,7 @@ uint32_t GPMFWriteStreamStore(    //Send RAW data to be formatted for the MP4 me
 }
 
 
-//Beginning of computed data, e.g object detection.  Open an nested GPMF group so the multiple entries can represet one momemnt in time (e.g. n-objects in one frame.)
+//Beginning of computed data, e.g object detection.  Open a nested GPMF group so the multiple entries can represent one moment in time (e.g. n-objects in one frame.)
 // ..CVOpen() should be called before time consuming computation has begun, as it will store at what time the detected objects/event occurs.
 uint32_t GPMFWriteStreamAperiodicBegin(size_t dm_handle, uint32_t tag)
 {
@@ -1839,7 +1839,7 @@ uint32_t GPMFWriteEstimateBufferSize(size_t ws_handle, uint32_t channel, uint32_
 					do
 					{
 						uint32_t samples = GPMF_SAMPLES(src_lptr[1]);
-						if ((samples >= (session_scale * 2) && session_scale) || GPMF_SAMPLE_TYPE(src_lptr[1]) == GPMF_TYPE_NEST || last_tag == tag) //DAN20160609 Scale data that is twice or more the the target sample rate.
+						if ((samples >= (session_scale * 2) && session_scale) || GPMF_SAMPLE_TYPE(src_lptr[1]) == GPMF_TYPE_NEST || last_tag == tag) //DAN20160609 Scale data that is twice or more the target sample rate.
 						{
 							if (GPMF_SAMPLE_TYPE(src_lptr[1]) != GPMF_TYPE_NEST && last_tag != tag)
 							{
@@ -2132,7 +2132,7 @@ uint32_t GPMFCompress(uint32_t* dst_gpmf, uint32_t *src_gpmf, uint32_t payloadAd
 	uint32_t quantHi = quantize;
 	uint32_t quantLo = quantize;
 
-	//[] = 32-bit, {} - 16-bit, unisgned or unsigned depending on the uncompressed type.
+	//[] = 32-bit, {} - 16-bit, signed or unsigned depending on the uncompressed type.
 	//[FOURCC]['#'sizerepeat][uncompressed typeSizeRepeat]{quantization}{first value}... delta encoded huffman ...
 
 	dst_gpmf[0] = src_gpmf[0];         returnpayloadsize += 4;
@@ -2225,7 +2225,7 @@ uint32_t GPMFCompress(uint32_t* dst_gpmf, uint32_t *src_gpmf, uint32_t payloadAd
 				//make sure compressed is not larger than uncompressed.
 				if (totalbits + 256 > bufsize * 8) // in bits
 				{
-					//too big, just store uncompresssed.
+					//too big, just store uncompressed.
 					memcpy(dst_gpmf, src_gpmf, payloadAddition);
 #if HUFF_STATS
 					sourcesize += payloadAddition;
@@ -2508,7 +2508,7 @@ uint32_t GPMFWriteGetPayloadAndSession(	size_t ws_handle, uint32_t channel, uint
 								devicesizebytes += 8 + namlen4byte;
 							}
 
-							//Tick for the payload start (or higher precision MP4 timeing.)
+							//Tick for the payload start (or higher precision MP4 timing.)
 							if (dm->device_id == GPMF_DEVICE_ID_CAMERA && dm->channel != GPMF_CHANNEL_SETTINGS)
 							{
 								uint32_t lowest_tick = 0;
@@ -2696,7 +2696,7 @@ uint32_t GPMFWriteGetPayloadAndSession(	size_t ws_handle, uint32_t channel, uint
 							buf[3] = GPMF_KEY_END;
 							empty = 1;
 
-							AppendFormattedMetadata(dm, buf, 12, (uint32_t)GPMF_FLAGS_STICKY_ACCUMULATE | GPMF_FLAGS_LOCKED, 1, 0); // Timing is Sticky, only one value per data stream, it is simpy updated if sent more than once.
+							AppendFormattedMetadata(dm, buf, 12, (uint32_t)GPMF_FLAGS_STICKY_ACCUMULATE | GPMF_FLAGS_LOCKED, 1, 0); // Timing is Sticky, only one value per data stream, it is simply updated if sent more than once.
 						}
 					}
 					
@@ -3047,7 +3047,7 @@ uint32_t GPMFWriteGetPayloadAndSession(	size_t ws_handle, uint32_t channel, uint
 								uint32_t samples = GPMF_SAMPLES(src_lptr[1]);
 								if (dm->groupedFourCC && grouped) samples = grouped;
 
-								if ((samples >= (session_scale * 2) && session_scale) || GPMF_SAMPLE_TYPE(src_lptr[1]) == GPMF_TYPE_NEST || tag == last_tag) //DAN20160609 Scale data that is twice or more the the target sample rate.
+								if ((samples >= (session_scale * 2) && session_scale) || GPMF_SAMPLE_TYPE(src_lptr[1]) == GPMF_TYPE_NEST || tag == last_tag) //DAN20160609 Scale data that is twice or more the target sample rate.
 								{
 								  if (dm->groupedFourCC && grouped)
 								  {

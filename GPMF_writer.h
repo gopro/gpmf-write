@@ -36,7 +36,7 @@
 extern "C" {
 #endif
 
-#define GPMF_EXT_PERFORMATTED_STREAMS	4	// maximum number of external performatted GPMF streams
+#define GPMF_EXT_PERFORMATTED_STREAMS	4	// maximum number of external preformatted GPMF streams
 
 #define GPMF_DEVICE_ID_CAMERA           1	// primary camera's should use this ID for all internal sensor data.
 #define GPMF_DEVICE_ID_PREFORMATTED     0xFFFFFFFF	// use as a device_id if nesting payload data a output from MetadataGetPayload() -- RARE
@@ -61,7 +61,7 @@ typedef struct device_metadata
 	struct device_metadata *prev;
 	size_t ws_handle;
 	uint32_t memory_allocated;
-	LOCK device_lock; // Replace with sysyem native semphore
+	LOCK device_lock; // Replace with system native semaphore
 	uint32_t channel;
 	uint32_t device_id;
 	uint32_t payload_tick;
@@ -108,15 +108,15 @@ typedef struct device_metadata
 
 #define GPMF_FLAGS_NONE					0
 #define GPMF_FLAGS_STICKY				1  // This metadata should be presented in every payload, will only initializing once, like UNIT, SCAL, etc. 
-#define GPMF_FLAGS_BIG_ENDIAN			2  // Indiciate whether source data is pre-formatted as big endian
-#define GPMF_FLAGS_GROUPED				4  // CV data like face coordinates, could have multiple entries per frame. Use GROUPED when samples are a the some time and are sent together
+#define GPMF_FLAGS_BIG_ENDIAN			2  // Indicate whether source data is pre-formatted as big endian
+#define GPMF_FLAGS_GROUPED				4  // CV data like face coordinates, could have multiple entries per frame. Use GROUPED when samples are at the same time and are sent together
 #define GPMF_FLAGS_ACCUMULATE			8  // Special case for Sticky data 
 #define GPMF_FLAGS_STICKY_ACCUMULATE	9  // Same as sticky, but adding to the previous value
 #define GPMF_FLAGS_APERIODIC			16 // Internal : Some CV extracted metadata may take computation time, this is an internal flag used by MetadataStreamAperiodic...().
 #define GPMF_FLAGS_DONT_COUNT			32 // Internal : Some CV extracted metadata may take computation time, this is an internal flag used by MetadataStreamAperiodic...().
-#define GPMF_FLAGS_SORTED				64 // Special case for non-sticky global data, data is presort by the quanity of the first field. 
-												// e.g. a machine vision confident value could autopriority the stored data (and trucate if storage is limited low priority data.) 
-#define GPMF_FLAGS_STORE_ALL_TIMESTAMPS	128	// Generally don't use this. This would be if your sensor is has no peroidic times, yet precision is required, or for debugging.  
+#define GPMF_FLAGS_SORTED				64 // Special case for non-sticky global data, data is presorted by the quantity of the first field. 
+												// e.g. a machine vision confident value could autopriority the stored data (and truncate if storage is limited low priority data.) 
+#define GPMF_FLAGS_STORE_ALL_TIMESTAMPS	128	// Generally don't use this. This would be if your sensor has no periodic times, yet precision is required, or for debugging.  
 #define GPMF_FLAGS_ADD_TICK				256	// Generally don't use this. This is for emulating old style GoPro metadata that used a Millisecond tick from the OS timer.							
 
 #define GPMF_FLAGS_LOCKED 				(1<<31) //Metadata Internal use only
@@ -159,8 +159,8 @@ uint32_t GPMFWriteSetScratchBuffer(size_t ws_handle, uint32_t *buffer, uint32_t 
 
 /* GPMFWriteStreamOpen
 *
-* Open a new stream for a particular device, a device may have mulitple streams/sensors 
-* (e.g. the GoPro IMU can have ACCL, GRYO and MAGN). 
+* Open a new stream for a particular device, a device may have multiple streams/sensors 
+* (e.g. the GoPro IMU can have ACCL, GYRO and MAGN). 
 * Open with device ID and name, used for internal telemetry and third party contented devices. 
 * The estimated buffer size in bytes per second. 
 *
@@ -201,7 +201,7 @@ void GPMFWriteStreamReset(
 * @param[in] dm_handle returned by GPMFWriteStreamOpen()
 * @param[in] FourCC Tag/Key of the new data
 * @param[in] data_type of GPMF_SampleType of the new data
-* @param[in] sample_size is the number of bytes in each sample (gryo data "x,y,z" is one sample might be 6 bytes.)
+* @param[in] sample_size is the number of bytes in each sample (gyro data "x,y,z" is one sample might be 6 bytes.)
 * @param[in] sample_count is the number of samples to store.
 * @param[in] data is a pointer to the array of samples
 * @param[in] flags set the type of storage e.g. GPMF_FLAGS_STICKY
@@ -229,7 +229,7 @@ uint32_t GPMFWriteStreamStore(
 * @param[in] dm_handle returned by GPMFWriteStreamOpen()
 * @param[in] FourCC Tag/Key of the new data
 * @param[in] data_type of GPMF_SampleType of the new data
-* @param[in] sample_size is the number of bytes in each sample (gryo data "x,y,z" is one sample might be 6 bytes.)
+* @param[in] sample_size is the number of bytes in each sample (gyro data "x,y,z" is one sample might be 6 bytes.)
 * @param[in] sample_count is the number of samples to store.
 * @param[in] data is a pointer to the array of samples
 * @param[in] flags set the type of storage e.g. GPMF_FLAGS_STICKY
@@ -253,7 +253,7 @@ uint32_t GPMFWriteStreamStoreStamped(
 *
 * Mark the beginning of computed data, or slow data, where the sample time 
 * is long as compared with the payload time.
-* This opens a nested GPMF group so the multiple entries can represet one moment in time 
+* This opens a nested GPMF group so the multiple entries can represent one moment in time 
 * (e.g. n-objects in one frame.)
 *
 * @param[in] dm_handle returned by GPMFWriteStreamOpen()
@@ -266,15 +266,15 @@ uint32_t GPMFWriteStreamAperiodicBegin(
 	uint32_t tag
 );
 
-//Send objects/event one a time or at once after calling ...CVOpen
+//Send objects/event one at a time or at once after calling ...CVOpen
 /* GPMFWriteStreamAperiodicStore
 *
-* Send objects/events one a time or at once after calling GPMFWriteStreamAperiodicBegin()
+* Send objects/events one at a time or at once after calling GPMFWriteStreamAperiodicBegin()
 *
 * @param[in] dm_handle returned by GPMFWriteStreamOpen()
 * @param[in] FourCC Tag/Key of the new data
 * @param[in] data_type of GPMF_SampleType of the new data
-* @param[in] sample_size is the number of bytes in each sample (gryo data "x,y,z" is one sample might be 6 bytes.)
+* @param[in] sample_size is the number of bytes in each sample (gyro data "x,y,z" is one sample might be 6 bytes.)
 * @param[in] sample_count is the number of samples to store.
 * @param[in] data is a pointer to the array of samples
 *
@@ -289,7 +289,7 @@ uint32_t GPMFWriteStreamAperiodicStore(
 	void *data
 );
 
-/* GPMFWriteStreamAperiodicBegin
+/* GPMFWriteStreamAperiodicEnd
 *
 * Mark the end of computed data, or slow data, where the sample time
 * is long as compared with the payload time. Used after GPMFWriteStreamAperiodicBegin()
@@ -310,7 +310,7 @@ uint32_t GPMFWriteStreamAperiodicEnd(
 /* GPMFWriteStreamClose
 *
 * Close if a device is disconnected by the user (e.g. user turns the GPS off, 
-* or disconnects an external Blutooth device.)
+* or disconnects an external Bluetooth device.)
 *
 * @param[in] dm_handle returned by GPMFWriteStreamOpen()
 *
@@ -405,7 +405,7 @@ uint32_t GPMFWriteGetPayloadAndSession(size_t ws_handle, uint32_t channel, uint3
 *
 * @param[in] buffer pointer to GPMF formatted data
 * @param[in] byte_size the size of the data in the buffer.
-* @param[in] recurse set non-zero is recurve through GPMF levels.
+* @param[in] recurse set non-zero to recurse through GPMF levels.
 *
 * @retval error code
 */
@@ -427,7 +427,7 @@ uint32_t GPMFWriteEstimateBufferSize(size_t ws_handle, uint32_t channel, uint32_
 
 
 
-//GPMF Writer service calling proceedure
+//GPMF Writer service calling procedure
 /*
 {
 	size_t gpmfhandle = 0;
@@ -470,7 +470,7 @@ uint32_t GPMFWriteEstimateBufferSize(size_t ws_handle, uint32_t channel, uint32_
 }
 */
 
-//Each metadata source use this calling proceedure, likely in a separate thread
+//Each metadata source uses this calling procedure, likely in a separate thread
 /*
 {
 	//While the sensor is connected

@@ -38,7 +38,7 @@ typedef enum
 	THREAD_ERROR_BAD_STATE,				// Undefined event state
 	THREAD_ERROR_DETACH_FAILED,			// Unable to detach a POSIX thread
 	THREAD_ERROR_NOWORK,				// No more units of work available
-	THREAD_ERROR_NOWORKYET,				// No units cuurently available
+	THREAD_ERROR_NOWORKYET,				// No units currently available
 	THREAD_ERROR_WORKCOMPLETE,			// All units for all job are complete
 
 } THREAD_ERROR;
@@ -109,7 +109,7 @@ THREAD_API(CreateLock)(LOCK *lock)
 	lockname[12] = (usecount/10) + '0';
 	lockname[13] = (usecount%10) + '0';
 	lockname[14] = 0;
-	usecount++; // keep the name name unque
+	usecount++; // keep the name unique
 	rtos_mutex_create(&lock->mutex, lockname);
 	return THREAD_ERROR_OKAY;
 }

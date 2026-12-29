@@ -4,10 +4,10 @@
 * 
 *  Some GPMF streams may contain compressed data, this is useful for high frequency 
 *  sensor data that is highly correlated like IMU data.  The compression is Huffman 
-*  coding of the delta between samples, with addition codewords for runs of zeros, 
+*  coding of the delta between samples, with additional codewords for runs of zeros, 
 *  and optional quantization. The compression scheme is similar to the Huffman coding 
-*  in JPEG. As it intended for lossless compression (with quantize set to 1) it can 
-*  only comrpess/decompress integer based streams.  
+*  in JPEG. As it is intended for lossless compression (with quantize set to 1) it can 
+*  only compress/decompress integer based streams.  
 *
 *  @version 1.2.0
 *
